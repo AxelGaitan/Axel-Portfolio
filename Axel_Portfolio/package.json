@@ -1,0 +1,11 @@
+{
+  "name": "axel-gaitan-portfolio",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Independent bilingual software portfolio for Axel Gaitan",
+  "scripts": {
+    "build": "node build-site.mjs",
+    "preview": "python -m http.server 8000 --bind 127.0.0.1 --directory dist"
+  },
+  "engines": { "node": ">=20" }
+}
