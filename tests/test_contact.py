@@ -1,15 +1,18 @@
 """Acceptance test for the form using a mocked transport; never send email."""
-import os,json
+import os,json,re
 from playwright.sync_api import sync_playwright, expect
 from test_embedded import embed
 
 def main():
-    html=embed().replace("endpoint: '', publicEmail: ''", "endpoint: 'https://formspree.io/f/testfixture', publicEmail: 'contact@example.test'")
+    # Always replace the entire public configuration with a test-only endpoint.
+    html,count=re.subn(r'globalThis\.AG_CONTACT\s*=\s*\{[^}]*\};', "globalThis.AG_CONTACT = { endpoint: 'https://formspree.io/f/testfixture', publicEmail: 'contact@example.test' };", embed())
+    assert count==1, 'Expected exactly one contact configuration'
     with sync_playwright() as p:
         options={}
         if os.getenv('CHROMIUM_PATH'): options['executable_path']=os.environ['CHROMIUM_PATH']
         browser=p.chromium.launch(**options)
         page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+        page.route('**/*',lambda route: route.abort())
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         # Inject a transport stub into the test fixture only; no URL navigation or network call.

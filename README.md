@@ -4,7 +4,7 @@ Bilingual personal portfolio focused on software development, business automatio
 
 ## Release status
 
-The approved v0.6 frontend, portrait, assets, build scripts and browser tests are imported into the repository root. GitHub Actions validation and initial public deployment must be confirmed before launch. The custom domain and contact delivery are not configured yet.
+The approved v0.6 frontend, portrait, assets, build scripts and browser tests are imported into the repository root. Initial GitHub Pages deployment passed validation. The Formspree endpoint is configured in source; production deployment and inbox receipt must be verified. The custom domain is not configured yet.
 
 ## Selected work
 
@@ -20,12 +20,12 @@ Aula Docente remains a private product. No student data, private source or restr
 
 ## Development and release
 
-Run `python build.py` to generate the bilingual HTML and `npm run build` to produce the static distribution. Install test dependencies from `requirements-dev.txt`, install Chromium via Playwright, and run the browser, contact and work-samples regressions. The GitHub Actions workflow validates the source, builds the release and can publish to Pages on manual dispatch once Pages is enabled.
+Run `python build.py` to generate the bilingual HTML and `npm run build` to produce the static distribution. Install test dependencies from `requirements-dev.txt`, install Chromium via Playwright, and run the browser, contact and work-samples regressions. The GitHub Actions workflow validates the source, builds the release and publishes to Pages after successful main-branch validation, or on manual dispatch.
 
 The optional Vercel deployment uses the included `vercel.json` and builds to `dist/`. Verify hosting plan eligibility for the intended commercial use before connecting a domain.
 
 ## Privacy and contact
 
-The form remains in preview mode until a verified Formspree endpoint is configured. Keep the recipient private and never commit credentials. Verify actual inbox receipt before enabling commercial distribution. The evidence-only view is subject to each marketplace's external-link policies.
+The public form ID is configured in assets/contact-config.js; the recipient is managed privately in Formspree. Local file previews remain non-sending. Automated contact tests use an isolated mock transport, never the production form. Verify actual inbox receipt before enabling commercial distribution. The evidence-only view is subject to each marketplace's external-link policies.
 
 All public examples use fictional or synthetic data; they do not represent paid client engagements or production performance claims.

@@ -12,6 +12,7 @@ on:
       - 'requirements-dev.txt'
       - 'tests/**'
       - 'vercel.json'
+      - '.github/workflows/portfolio.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,19 +44,19 @@ jobs:
       - run: python tests/test_work_samples.py
       - run: npm run build
       - name: Capture public demo previews
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
         run: python tests/capture_live_previews.py
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-browser-evidence
           path: evidence/
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
         with:
           path: dist/
   deploy:
     needs: validate
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     permissions:
       pages: write
