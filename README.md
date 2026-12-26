@@ -4,7 +4,7 @@ Bilingual personal portfolio focused on software development, business automatio
 
 ## Release status
 
-The approved v0.6 release candidate is prepared. This repository is initialized; the complete frontend and assets must be imported before the website can be deployed. The domain and contact delivery are not configured yet.
+The approved v0.6 frontend, portrait, assets, build scripts and browser tests are imported into the repository root. GitHub Actions validation and initial public deployment must be confirmed before launch. The custom domain and contact delivery are not configured yet.
 
 ## Selected work
 
@@ -20,7 +20,7 @@ Aula Docente remains a private product. No student data, private source or restr
 
 ## Development and release
 
-Once the v0.6 source is imported, run `python build.py` to generate the bilingual HTML and `npm run build` to produce the static distribution. Install test dependencies from `requirements-dev.txt`, install Chromium via Playwright, and run the browser, contact and work-samples regressions. The GitHub Actions workflow validates the source, builds the release and can publish to Pages on manual dispatch once Pages is enabled.
+Run `python build.py` to generate the bilingual HTML and `npm run build` to produce the static distribution. Install test dependencies from `requirements-dev.txt`, install Chromium via Playwright, and run the browser, contact and work-samples regressions. The GitHub Actions workflow validates the source, builds the release and can publish to Pages on manual dispatch once Pages is enabled.
 
 The optional Vercel deployment uses the included `vercel.json` and builds to `dist/`. Verify hosting plan eligibility for the intended commercial use before connecting a domain.
 
