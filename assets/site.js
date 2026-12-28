@@ -1,4 +1,12 @@
 'use strict';
+// Keep shared portfolio links clean without changing section navigation.
+if (/^https?:$/.test(location.protocol) && location.search) {
+  const url = new URL(location.href);
+  if (url.searchParams.has('utm_source')) {
+    url.searchParams.delete('utm_source');
+    history.replaceState(history.state, '', url.href);
+  }
+}
 const translations=document.querySelectorAll('[data-en][data-es]');
 function language(value){const lang=value==='es'?'es':'en';document.documentElement.lang=lang;for(const node of translations)node.textContent=node.dataset[lang];for(const button of document.querySelectorAll('[data-language]'))button.setAttribute('aria-pressed',String(button.dataset.language===lang));document.title=lang==='es'?'Axel Gaitan — Proyectos destacados':'Axel Gaitan — Selected Work';try{localStorage.setItem('ag-editorial-language',lang)}catch{}}
 for(const button of document.querySelectorAll('[data-language]'))button.addEventListener('click',()=>language(button.dataset.language));
