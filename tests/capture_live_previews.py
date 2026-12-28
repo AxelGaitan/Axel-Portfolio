@@ -1,4 +1,4 @@
-"""Capture public portfolio demos into the built site, never private projects.
+"""Capture public demos and the public Aula Docente sign-in screen only.
 Run on a network-enabled machine after npm run build. Failures leave the existing
 honest text fallback; a manifest reports exactly which screenshots were captured.
 """
@@ -42,7 +42,36 @@ def main():
                 print('UNAVAILABLE',ident,str(exc)[:200])
             finally:
                 page.close()
+        # Isolated, anonymous session. Never submit or follow sign-in links.
+        login = browser.new_page(viewport={'width':1152,'height':648},
+                                 device_scale_factor=1.5, reduced_motion='reduce',
+                                 locale='es-AR', color_scheme='light')
+        try:
+            url = 'https://auladocente.app/'
+            response = login.goto(url, wait_until='load', timeout=30000)
+            login.get_by_role('heading', name='Iniciar sesión', exact=True).wait_for(timeout=12000)
+            login.get_by_role('button', name='Ingresar', exact=True).wait_for(timeout=5000)
+            login.evaluate('document.fonts.ready')
+            fields = login.locator('input:visible')
+            if (not response or not response.ok or login.url != url
+                    or 'Aula Docente' not in login.locator('body').inner_text()
+                    or fields.count() != 2 or login.locator('input[type=password]:visible').count()!=1
+                    or any(field.input_value() for field in fields.all())):
+                raise RuntimeError('Expected the blank public sign-in form')
+            login.screenshot(path=str(OUT/'aula-docente.jpg'), type='jpeg',
+                             quality=92, animations='disabled', timeout=15000)
+            manifest['aula-docente'] = {
+                'src':'assets/captures/aula-docente.jpg',
+                'en':'Sign-in screen · Private platform',
+                'es':'Inicio de sesión · Plataforma privada',
+                'alt':'Aula Docente — Inicio de sesión'
+            }
+            print('CAPTURED aula-docente')
+        except Exception as exc:
+            print('UNAVAILABLE aula-docente', type(exc).__name__)
+        finally:
+            login.close()
         browser.close()
     (OUT.parent/'previews.js').write_text('globalThis.AG_PREVIEWS = '+json.dumps(manifest,ensure_ascii=False)+';\n',encoding='utf-8')
-    print(f'{len(manifest)}/5 live captures available. Unavailable captures retain text fallback.')
+    print(f'{len(manifest)}/6 live captures available. Unavailable captures retain text fallback.')
 if __name__=='__main__': main()
