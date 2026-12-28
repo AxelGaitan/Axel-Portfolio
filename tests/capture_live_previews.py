@@ -47,10 +47,11 @@ def main():
                                  device_scale_factor=1.5, reduced_motion='reduce',
                                  locale='es-AR', color_scheme='light')
         try:
-            url = 'https://auladocente.app/'
+            url = 'https://auladocente.app/login'
             response = login.goto(url, wait_until='load', timeout=30000)
             login.get_by_role('heading', name='Iniciar sesión', exact=True).wait_for(timeout=12000)
             login.get_by_role('button', name='Ingresar', exact=True).wait_for(timeout=5000)
+            login.wait_for_url(url, timeout=8000)
             login.evaluate('document.fonts.ready')
             fields = login.locator('input:visible')
             if (not response or not response.ok or login.url != url
@@ -73,5 +74,9 @@ def main():
             login.close()
         browser.close()
     (OUT.parent/'previews.js').write_text('globalThis.AG_PREVIEWS = '+json.dumps(manifest,ensure_ascii=False)+';\n',encoding='utf-8')
+    for html in OUT.parents[1].glob('*.html'):
+        import hashlib
+        revision = hashlib.sha256((OUT.parent/'previews.js').read_bytes()).hexdigest()[:12]
+        html.write_text(html.read_text().replace('src="assets/previews.js"', f'src="assets/previews.js?v={revision}"'))
     print(f'{len(manifest)}/6 live captures available. Unavailable captures retain text fallback.')
 if __name__=='__main__': main()
