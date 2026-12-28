@@ -38,15 +38,16 @@ def main():
         for ident in ('workbook','branchline','topsport','triage','relay'):
             case=page.locator('#'+ident)
             assert case.locator('.links a').count()==4
-            case.locator('summary').hover()
+            page.locator('.slide-nav button').nth(('workbook','branchline','topsport','triage','relay').index(ident)).click()
             expect(page.locator('.preview-mat')).to_have_attribute('data-project',ident)
             expect(page.locator('#preview-demo')).to_have_attribute('href',case.locator('.demo-link').get_attribute('href'))
             if ident!='workbook': expect(page.locator('#preview-placeholder')).to_be_visible()
-        page.locator('#aula-docente summary').focus()
+        page.locator('.next').click()
         expect(page.locator('#preview-demo')).to_be_hidden()
         expect(page.locator('#preview-placeholder')).to_contain_text('Private product')
         assert page.locator('#aula-docente a').count()==0
-        for summary in page.locator('summary').all():
+        for i,summary in enumerate(page.locator('summary').all()):
+            page.locator('.slide-nav button').nth(i).click()
             summary.focus();page.keyboard.press('Enter');assert summary.evaluate('(e)=>e.parentElement.open');page.keyboard.press('Enter');assert not summary.evaluate('(e)=>e.parentElement.open')
         for lang in ('en','es'):
             page.locator(f'[data-language={lang}]').click()
@@ -58,8 +59,8 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(lang,width,opened,page.evaluate('document.documentElement.scrollWidth'))
         page.evaluate('document.querySelectorAll("details").forEach(d=>d.open=false)')
         page.locator('[data-language=en]').click();page.set_viewport_size({'width':1440,'height':1000})
-        page.locator('#workbook summary').focus();page.locator('#workbook summary').blur();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(EVIDENCE/'desktop-hero.png'),animations='disabled');page.screenshot(path=str(EVIDENCE/'desktop-full.png'),full_page=True,animations='disabled')
-        page.locator('#branchline summary').hover();page.locator('#work').scroll_into_view_if_needed();page.screenshot(path=str(EVIDENCE/'desktop-index.png'),animations='disabled')
+        page.locator('.slide-nav button').first.click();page.locator('#workbook summary').blur();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(EVIDENCE/'desktop-hero.png'),animations='disabled');page.screenshot(path=str(EVIDENCE/'desktop-full.png'),full_page=True,animations='disabled')
+        page.locator('.slide-nav button').nth(1).click();page.locator('#work').scroll_into_view_if_needed();page.screenshot(path=str(EVIDENCE/'desktop-index.png'),animations='disabled')
         page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path=str(EVIDENCE/'mobile-hero.png'),animations='disabled')
         page.locator('#contact').scroll_into_view_if_needed()
         page.locator('#contact-name').fill('Demo Recruiter');page.locator('#contact-email-input').fill('recruiter@example.test');page.locator('#contact-message').fill('This is a sample recruitment inquiry.')

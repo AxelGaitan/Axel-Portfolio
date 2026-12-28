@@ -33,15 +33,23 @@ def main():
                     assert a.get_attribute('href').startswith('https://')
                     assert a.get_attribute('rel')=='noopener noreferrer'
             assert page.locator('#aula-docente a').count()==0
-            page.locator('#branchline summary').hover()
+            page.locator('.next').click()
             expect(page.locator('.preview-mat')).to_have_attribute('data-project','branchline')
             expect(page.locator('#preview-demo')).to_have_attribute('href','https://axelgaitan.github.io/business-analytics-dashboard/')
-            page.locator('#aula-docente summary').focus()
+            page.locator('.slide-nav button').last.click()
             expect(page.locator('#preview-demo')).to_be_hidden()
-            page.locator('#workbook summary').focus()
+            page.keyboard.press('ArrowRight')
             expect(page.locator('#preview-image')).to_be_visible()
-            for summary in page.locator('summary').all():
+            for i,summary in enumerate(page.locator('summary').all()):
+                page.locator('.slide-nav button').nth(i).click()
+                expect(summary).to_be_visible()
+                expect(page.locator('.index-entry:visible')).to_have_count(1)
                 summary.focus();page.keyboard.press('Enter');assert summary.evaluate('(e)=>e.parentElement.open');page.keyboard.press('Enter');assert not summary.evaluate('(e)=>e.parentElement.open')
+            page.locator('.prev').click()
+            page.locator('summary:visible').click()
+            page.locator('.next').click()
+            expect(page.locator('#aula-docente details')).to_have_attribute('open','')
+            expect(page.locator('details[open]')).to_have_count(1)
             page.evaluate("location.hash='relay'");expect(page.locator('#relay details')).to_have_attribute('open','')
             page.locator('#relay summary').click()
             page.locator('[data-language=es]').click();expect(page.locator('html')).to_have_attribute('lang','es');expect(page.locator('#workbook .demo-link')).to_contain_text('Abrir demo')
