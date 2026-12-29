@@ -13,8 +13,10 @@ $$('[data-language]').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem('portfolio-lang',b.dataset.language)}catch{}
 });
 try{translate(localStorage.getItem('portfolio-lang')==='es'?'es':'en')}catch{}
-function show(i){
+$('.print').onclick=()=>window.print();
+function show(i,share=true){
   n=(i+slides.length)%slides.length;
+  if(share && /^https?:$/.test(location.protocol))history.replaceState(null,'','#'+slides[n].id);
   slides.forEach((s,k)=>s.hidden=k!==n);
   tabs.forEach((x,k)=>{x.setAttribute('aria-selected',k===n);x.tabIndex=k===n?0:-1});
   const bar=$('.tabs'),tab=tabs[n];
@@ -22,7 +24,7 @@ function show(i){
   $('#position').textContent=String(n+1).padStart(2,'0')+' / 06   ·   '+tab.textContent;
 }
 tabs.forEach((x,k)=>x.onclick=()=>show(k));
-show(0);
+show(0,false);
 $('#prev').onclick=()=>show(n-1);
 $('#next').onclick=()=>show(n+1);
 $('.tabs').onkeydown=e=>{
@@ -53,6 +55,9 @@ slides.forEach(s=>{
     button.setAttribute('aria-expanded',open);panel.inert=!open;
   };
 });
+for(const a of $$('.case-link')){
+  a.addEventListener('click',()=>{if(location.hash===a.hash)hash()});
+}
 const options=$$('.row,.neither');
 options.forEach(b=>b.onclick=()=>{
   options.forEach(r=>r.setAttribute('aria-pressed',r===b));
@@ -60,7 +65,7 @@ options.forEach(b=>b.onclick=()=>{
 });
 function hash(){
   const i=slides.findIndex(s=>'#'+s.id===location.hash);
-  if(i>=0){show(i);$('#work').scrollIntoView()}
+  if(i>=0){show(i,false);$('#work').scrollIntoView()}
 }
 addEventListener('hashchange',hash);hash();
 if('IntersectionObserver' in window){

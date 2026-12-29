@@ -66,6 +66,26 @@ def main():
                         for opened in (True,False):
                             page.locator('.slide:visible .more').click()
                             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(lang,width,opened,tab.inner_text())
+                page.set_viewport_size({'width':1280,'height':900})
+                assert len(page.locator('.slide .info>.stack').all())==6
+                assert page.evaluate("""Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>!!document.getElementById(a.hash.slice(1)))""")
+                page.emulate_media(media='print')
+                expect(page.locator('.slide:visible')).to_have_count(6)
+                expect(page.locator('#contact-form')).to_be_hidden()
+                pdf=page.pdf(path=str(EVIDENCE/f'profile-{lang}.pdf'),prefer_css_page_size=True)
+                import re
+                assert len(re.findall(rb'/Type\s*/Page\b',pdf))==1,lang
+                page.emulate_media(media='screen')
+            page.evaluate("location.hash=''")
+            for tab in page.locator('[role=tab]').all():
+                tab.click()
+                ident=tab.get_attribute('aria-controls')
+                assert page.url.endswith('#'+ident)
+                page.reload()
+                expect(page.locator('#'+ident)).to_be_visible()
+            for link in page.locator('.case-link').all():
+                link.click()
+                expect(page.locator(link.get_attribute('href'))).to_be_visible()
             page.evaluate("location.hash=''")
             page.locator('[data-language=en]').click();page.set_viewport_size({'width':1440,'height':1000});page.evaluate('scrollTo(0,0)');page.screenshot(path=str(EVIDENCE/'desktop-hero.png'),animations='disabled');page.screenshot(path=str(EVIDENCE/'desktop-full.png'),full_page=True,animations='disabled')
             page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path=str(EVIDENCE/'mobile-hero.png'),animations='disabled')
